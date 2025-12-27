@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ChatConnect Mobile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#6366F1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        /* Reset Mobile */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        :root {
+            --primary: #6366F1;
+            --primary-dark: #4F46E5;
+            --secondary: #10B981;
+            --dark: #1F2937;
+            --light: #FFFFFF;
+            --gray: #6B7280;
+            --gray-light: #F3F4F6;
+            --gray-border: #E5E7EB;
+            --success: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --radius: 16px;
+            --radius-sm: 12px;
+            --radius-xs: 8px;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--primary);
+            color: var(--dark);
+            line-height: 1.5;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+        
+        /* App Container */
+        .app-container {
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            background: var(--light);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Screens - Mobile Transitions */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--light);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .screen.hidden {
+            transform: translateX(100%);
+        }
+        
+        .screen.active {
+            transform: translateX(0);
+        }
+        
+        /* Welcome Screen */
+        #welcomeScreen {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+        
+        .welcome-content {
+            padding: 40px 30px;
+            text-align: center;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .app-logo {
+            margin-bottom: 30px;
+        }
+        
+        .app-logo .icon {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 36px;
+            color: var(--primary);
+        }
+        
+        .app-logo h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .app-logo p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .auth-buttons {
+            margin-top: 40px;
+        }
+        
+        .auth-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: var(--radius-xs);
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            transition: transform 0.2s;
+        }
+        
+        .auth-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .auth-btn.primary {
+            background: white;
+            color: var(--primary);
+        }
+        
+        .auth-btn.google {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .welcome-footer {
+            margin-top: 30px;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        /* Auth Forms */
+        .auth-form-container {
+            background: white;
+            border-radius: var(--radius) var(--radius) 0 0;
+            padding: 30px 20px;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+            overflow-y: auto;
+        }
+        
+        .form-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gray-light);
+            border: none;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        .form-header h2 {
+            font-size: 24px;
+            color: var(--dark);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--gray-border);
+            border-radius: var(--radius-xs);
+            font-size: 16px;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.2s;
+            background: var(--light);
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .interests-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .interest-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px;
+            background: var(--gray-light);
+            border: 2px solid var(--gray-border);
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .interest-option:active {
+            transform: scale(0.98);
+        }
+        
+        .interest-option.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .form-footer {
+            margin-top: 30px;
+            text-align: center;
+            color: var(--gray);
+            font-size: 15px;
+        }
+        
+        .form-footer a {
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        /* Main Chat Screen */
+        .main-header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: white;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+        
+        .user-details h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .user-details p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        /* Friends List Screen */
+        .friends-screen .content {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .search-container {
+            padding: 15px 20px;
+            background: white;
+            border-bottom: 1px solid var(--gray-border);
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 14px 14px 14px 45px;
+            border: 2px solid var(--gray-border);
+            border-radius: 25px;
+            font-size: 15px;
+            background: var(--gray-light);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+        }
+        
+        .friends-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .friend-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 16px;
+            background: white;
+            border-radius: var(--radius-sm);
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        
+        .friend-card:active {
+            transform: scale(0.98);
+            border-color: var(--primary);
+        }
+        
+        .friend-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 20px;
+        }
+        
+        .friend-info {
+            flex: 1;
+        }
+        
+        .friend-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 16px;
+        }
+        
+        .friend-status {
+            font-size: 13px;
+            color: var(--gray);
+        }
+        
+        .typing-indicator {
+            color: var(--primary);
+            font-style: italic;
+            font-size: 13px;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+        
+        .status-dot.offline {
+            background: var(--gray);
+        }
+        
+        /* Chat Room Screen */
+        .chat-room .content {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header-detail {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 20px;
+            background: white;
+            border-bottom: 1px solid var(--gray-border);
+        }
+        
+        .chat-messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: var(--gray-light);
+        }
+        
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            margin-bottom: 12px;
+            position: relative;
+            animation: messageAppear 0.3s ease;
+            word-wrap: break-word;
+        }
+        
+        @keyframes messageAppear {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.received {
+            background: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .message.sent {
+            background: var(--primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
+        }
+        
+        .message-content {
+            margin-bottom: 4px;
+        }
+        
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            text-align: right;
+        }
+        
+        .typing-bubble {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            display: inline-flex;
+            gap: 4px;
+            align-self: flex-start;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gray);
+            animation: typingAnimation 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typingAnimation {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.4;
+            }
+            30% {
+                transform: translateY(-5px);
+                opacity: 1;
+            }
+        }
+        
+        .message-input-container {
+            padding: 15px 20px;
+            background: white;
+            border-top: 1px solid var(--gray-border);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 14px 16px;
+            border: 2px solid var(--gray-border);
+            border-radius: 25px;
+            font-size: 15px;
+            font-family: 'Poppins', sans-serif;
+            resize: none;
+            max-height: 100px;
+            min-height: 50px;
+            line-height: 1.4;
+        }
+        
+        .message-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .send-button {
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .send-button:active {
+            background: var(--primary-dark);
+            transform: scale(0.95);
+        }
+        
+        /* Profile Screen */
+        .profile-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: var(--gray-light);
+        }
+        
+        .profile-card {
+            background: white;
+            border-radius: var(--radius-sm);
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .profile-avatar-large {
+            width: 100px;
+            height: 100px;
+            border-radius: 20px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 700;
+            margin: 0 auto 20px;
+        }
+        
+        .profile-info {
+            margin-bottom: 25px;
+        }
+        
+        .profile-name {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .profile-email {
+            color: var(--gray);
+            font-size: 15px;
+        }
+        
+        .section-card {
+            background: white;
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .interests-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .interest-badge {
+            background: var(--primary);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        /* Add Friend Screen */
+        .add-friend-content {
+            padding: 30px 20px;
+            flex: 1;
+            overflow-y: auto;
+            background: var(--gray-light);
+        }
+        
+        .friend-code-section {
+            background: white;
+            border-radius: var(--radius-sm);
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .code-display {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 2px;
+            margin: 20px 0;
+            padding: 20px;
+            background: var(--gray-light);
+            border-radius: var(--radius-xs);
+            font-family: monospace;
+        }
+        
+        .input-section {
+            background: white;
+            border-radius: var(--radius-sm);
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 15px 20px;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            max-width: 90%;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translate(-50%, -100%);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, 0);
+                opacity: 1;
+            }
+        }
+        
+        .notification.hidden {
+            display: none;
+        }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .notification-icon.success {
+            background: #D1FAE5;
+            color: var(--success);
+        }
+        
+        .notification-icon.error {
+            background: #FEE2E2;
+            color: var(--danger);
+        }
+        
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--gray-light);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-border);
+            border-radius: 3px;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 360px) {
+            .welcome-content,
+            .auth-form-container,
+            .friends-list,
+            .chat-messages-container,
+            .profile-content,
+            .add-friend-content {
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+            
+            .app-logo h1 {
+                font-size: 28px;
+            }
+            
+            .code-display {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Notification Toast -->
+        <div class="notification hidden" id="notification">
+            <div class="notification-icon success" id="notificationIcon">
+                <i class="fas fa-check"></i>
+            </div>
+            <div>
+                <div id="notificationTitle">Sucesso</div>
+                <div id="notificationMessage">Mensagem de notificação</div>
+            </div>
+        </div>
+        
+        <!-- Welcome Screen -->
+        <div class="screen active" id="welcomeScreen">
+            <div class="welcome-content">
+                <div class="app-logo">
+                    <div class="icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h1>ChatConnect</h1>
+                    <p>Bate-papo em tempo real</p>
+                </div>
+                
+                <div class="auth-buttons">
+                    <button class="auth-btn primary" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Entrar na minha conta
+                    </button>
+                    <button class="auth-btn google" id="registerBtn">
+                        <i class="fas fa-user-plus"></i>
+                        Criar nova conta
+                    </button>
+                </div>
+                
+                <div class="welcome-footer">
+                    <p>Converse com amigos em tempo real</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Login Screen -->
+        <div class="screen hidden" id="loginScreen">
+            <div class="auth-form-container">
+                <div class="form-header">
+                    <button class="back-btn" id="backFromLogin">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2>Fazer Login</h2>
+                </div>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="input-label">E-mail</label>
+                        <input type="email" class="input-field" id="loginEmail" placeholder="seu@email.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="input-label">Senha</label>
+                        <input type="password" class="input-field" id="loginPassword" placeholder="Sua senha" required>
+                    </div>
+                    
+                    <button type="submit" class="auth-btn primary" id="submitLogin">
+                        <span id="loginBtnText">Entrar</span>
+                        <span id="loginLoading" class="loading" style="display: none;"></span>
+                    </button>
+                </form>
+                
+                <div class="form-footer">
+                    Não tem uma conta? <a href="#" id="switchToRegister">Criar conta</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Register Screen -->
+        <div class="screen hidden" id="registerScreen">
+            <div class="auth-form-container">
+                <div class="form-header">
+                    <button class="back-btn" id="backFromRegister">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2>Criar Conta</h2>
+                </div>
+                
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label class="input-label">Seu Nome</label>
+                        <input type="text" class="input-field" id="registerName" placeholder="Como quer ser chamado" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="input-label">E-mail</label>
+                        <input type="email" class="input-field" id="registerEmail" placeholder="seu@email.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="input-label">Senha</label>
+                        <input type="password" class="input-field" id="registerPassword" placeholder="Mínimo 6 caracteres" required minlength="6">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="input-label">Escolha seus interesses (3-5)</label>
+                        <div class="interests-grid" id="interestsGrid">
+                            <!-- Interesses serão gerados via JS -->
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="auth-btn primary" id="submitRegister">
+                        <span id="registerBtnText">Criar Conta</span>
+                        <span id="registerLoading" class="loading" style="display: none;"></span>
+                    </button>
+                </form>
+                
+                <div class="form-footer">
+                    Já tem uma conta? <a href="#" id="switchToLogin">Fazer login</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Screen -->
+        <div class="screen hidden" id="mainScreen">
+            <div class="main-header">
+                <div class="user-info">
+                    <div class="user-avatar" id="mainUserAvatar">U</div>
+                    <div class="user-details">
+                        <h3 id="mainUserName">Usuário</h3>
+                        <p id="mainUserStatus">Online</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="action-btn" id="addFriendBtn">
+                        <i class="fas fa-user-plus"></i>
+                    </button>
+                    <button class="action-btn" id="profileBtn">
+                        <i class="fas fa-user"></i>
+                    </button>
+                    <button class="action-btn" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="friends-screen content">
+                <div class="search-container">
+                    <input type="text" class="search-input" id="searchFriends" placeholder="Buscar amigos...">
+                </div>
+                
+                <div class="friends-list" id="friendsList">
+                    <!-- Lista de amigos será carregada aqui -->
+                    <div class="empty-state">
+                        <i class="fas fa-user-friends"></i>
+                        <p>Nenhum amigo adicionado</p>
+                        <p>Use o botão + para adicionar amigos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chat Room Screen -->
+        <div class="screen hidden" id="chatRoomScreen">
+            <div class="chat-room content">
+                <div class="chat-header-detail">
+                    <button class="back-btn" id="backFromChat">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div class="user-avatar" id="chatUserAvatar">U</div>
+                    <div style="flex: 1;">
+                        <h3 id="chatUserName">Amigo</h3>
+                        <p id="chatUserStatus" class="friend-status">Online</p>
+                    </div>
+                </div>
+                
+                <div class="chat-messages-container" id="chatMessages">
+                    <!-- Mensagens serão carregadas aqui -->
+                    <div class="empty-state">
+                        <i class="fas fa-comment"></i>
+                        <p>Nenhuma mensagem ainda</p>
+                        <p>Envie a primeira mensagem!</p>
+                    </div>
+                </div>
+                
+                <div class="message-input-container">
+                    <textarea class="message-input" id="messageInput" placeholder="Digite sua mensagem..." rows="1"></textarea>
+                    <button class="send-button" id="sendMessageBtn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Screen -->
+        <div class="screen hidden" id="profileScreen">
+            <div class="profile-screen content">
+                <div class="main-header">
+                    <button class="back-btn" id="backFromProfile">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 style="flex: 1; text-align: center;">Meu Perfil</h2>
+                </div>
+                
+                <div class="profile-content">
+                    <div class="profile-card">
+                        <div class="profile-avatar-large" id="profileAvatarLarge">U</div>
+                        <div class="profile-info">
+                            <h2 class="profile-name" id="profileName">Usuário</h2>
+                            <p class="profile-email" id="profileEmail">usuario@email.com</p>
+                        </div>
+                    </div>
+                    
+                    <div class="section-card">
+                        <div class="section-title">
+                            <i class="fas fa-heart"></i>
+                            <span>Meus Interesses</span>
+                        </div>
+                        <div class="interests-container" id="profileInterests">
+                            <!-- Interesses serão carregados aqui -->
+                        </div>
+                    </div>
+                    
+                    <div class="section-card">
+                        <div class="section-title">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Sobre Mim</span>
+                        </div>
+                        <p class="profile-bio" id="profileBio">Conectado desde hoje</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Add Friend Screen -->
+        <div class="screen hidden" id="addFriendScreen">
+            <div class="add-friend-screen content">
+                <div class="main-header">
+                    <button class="back-btn" id="backFromAddFriend">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 style="flex: 1; text-align: center;">Adicionar Amigo</h2>
+                </div>
+                
+                <div class="add-friend-content">
+                    <div class="friend-code-section">
+                        <h3>Meu Código</h3>
+                        <p>Compartilhe este código com seu amigo</p>
+                        <div class="code-display" id="myFriendCode">ABC123</div>
+                        <button class="auth-btn primary" id="copyCodeBtn">
+                            <i class="fas fa-copy"></i> Copiar Código
+                        </button>
+                    </div>
+                    
+                    <div class="input-section">
+                        <h3 style="margin-bottom: 15px;">Adicionar pelo Código</h3>
+                        <input type="text" class="input-field" id="friendCodeInput" placeholder="Digite o código do amigo" style="margin-bottom: 20px;">
+                        <button class="auth-btn primary" id="addFriendByCodeBtn">
+                            <i class="fas fa-user-plus"></i> Adicionar Amigo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // SISTEMA DE BATE-PAPO EM TEMPO REAL
+        // =============================================
+        
+        // Configurações
+        const CONFIG = {
+            APP_NAME: 'ChatConnect',
+            MAX_INTERESTS: 5,
+            MIN_INTERESTS: 3,
+            TYPING_TIMEOUT: 3000, // 3 segundos
+            MESSAGE_DELAY: 1000, // 1 segundo para "enviar"
+            INTERESTS: [
+                { id: 'tech', name: 'Tecnologia', icon: 'fas fa-laptop-code' },
+                { id: 'music', name: 'Música', icon: 'fas fa-music' },
+                { id: 'sports', name: 'Esportes', icon: 'fas fa-futbol' },
+                { id: 'games', name: 'Jogos', icon: 'fas fa-gamepad' },
+                { id: 'movies', name: 'Filmes', icon: 'fas fa-film' },
+                { id: 'books', name: 'Livros', icon: 'fas fa-book' },
+                { id: 'travel', name: 'Viagens', icon: 'fas fa-plane' },
+                { id: 'food', name: 'Comida', icon: 'fas fa-utensils' }
+            ]
+        };
+        
+        // Estado da aplicação
+        const State = {
+            currentUser: null,
+            friends: new Map(),
+            activeChat: null,
+            messages: new Map(),
+            typingUsers: new Map(),
+            userTypingTimeout: null
+        };
+        
+        // =============================================
+        // SISTEMA DE NOTIFICAÇÕES
+        // =============================================
+        
+        class NotificationSystem {
+            static show(title, message, type = 'success') {
+                const notification = document.getElementById('notification');
+                const icon = document.getElementById('notificationIcon');
+                const titleEl = document.getElementById('notificationTitle');
+                const messageEl = document.getElementById('notificationMessage');
+                
+                // Configurar ícone e cor
+                const styles = {
+                    success: { icon: 'fa-check', bg: '#D1FAE5', color: '#10B981' },
+                    error: { icon: 'fa-exclamation-circle', bg: '#FEE2E2', color: '#EF4444' },
+                    info: { icon: 'fa-info-circle', bg: '#DBEAFE', color: '#3B82F6' }
+                };
+                
+                const style = styles[type] || styles.success;
+                
+                icon.className = `notification-icon ${type}`;
+                icon.innerHTML = `<i class="fas ${style.icon}"></i>`;
+                icon.style.background = style.bg;
+                icon.style.color = style.color;
+                
+                titleEl.textContent = title;
+                messageEl.textContent = message;
+                
+                notification.classList.remove('hidden');
+                
+                // Auto-esconder após 3 segundos
+                setTimeout(() => {
+                    notification.classList.add('hidden');
+                }, 3000);
+            }
+        }
+        
+        // =============================================
+        // SISTEMA DE ARMAZENAMENTO
+        // =============================================
+        
+        class StorageSystem {
+            static KEY_USERS = 'chatconnect_users_v2';
+            static KEY_FRIENDS = 'chatconnect_friends_v2';
+            static KEY_MESSAGES = 'chatconnect_messages_v2';
+            static KEY_SESSION = 'chatconnect_session_v2';
+            
+            // Usuários
+            static saveUsers(users) {
+                localStorage.setItem(this.KEY_USERS, JSON.stringify(Array.from(users)));
+            }
+            
+            static getUsers() {
+                const data = localStorage.getItem(this.KEY_USERS);
+                return data ? new Map(JSON.parse(data)) : new Map();
+            }
+            
+            // Amigos
+            static saveFriends(friends) {
+                const serializable = Array.from(friends.entries());
+                localStorage.setItem(this.KEY_FRIENDS, JSON.stringify(serializable));
+            }
+            
+            static getFriends() {
+                const data = localStorage.getItem(this.KEY_FRIENDS);
+                return data ? new Map(JSON.parse(data)) : new Map();
+            }
+            
+            // Mensagens
+            static saveMessages(messages) {
+                const serializable = Array.from(messages.entries());
+                localStorage.setItem(this.KEY_MESSAGES, JSON.stringify(serializable));
+            }
+            
+            static getMessages() {
+                const data = localStorage.getItem(this.KEY_MESSAGES);
+                return data ? new Map(JSON.parse(data)) : new Map();
+            }
+            
+            // Sessão
+            static saveSession(user) {
+                sessionStorage.setItem(this.KEY_SESSION, JSON.stringify(user));
+            }
+            
+            static getSession() {
+                const data = sessionStorage.getItem(this.KEY_SESSION);
+                return data ? JSON.parse(data) : null;
+            }
+            
+            static clearSession() {
+                sessionStorage.removeItem(this.KEY_SESSION);
+            }
+            
+            // Gerar ID único
+            static generateId() {
+                return Date.now().toString(36) + Math.random().toString(36).substr(2);
+            }
+            
+            // Gerar código de amigo
+            static generateFriendCode() {
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
+                let code = '';
+                for (let i = 0; i < 6; i++) {
+                    code += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return code;
+            }
+        }
+        
+        // =============================================
+        // SISTEMA DE AUTENTICAÇÃO
+        // =============================================
+        
+        class AuthSystem {
+            static async login(email, password) {
+                const users = StorageSystem.getUsers();
+                
+                // Buscar usuário
+                for (let [id, user] of users) {
+                    if (user.email === email && user.password === password) {
+                        // Atualizar último login
+                        user.lastLogin = new Date().toISOString();
+                        user.isOnline = true;
+                        users.set(id, user);
+                        StorageSystem.saveUsers(users);
+                        
+                        // Salvar sessão
+                        StorageSystem.saveSession(user);
+                        
+                        return user;
+                    }
+                }
+                
+                throw new Error('E-mail ou senha incorretos');
+            }
+            
+            static async register(userData) {
+                const users = StorageSystem.getUsers();
+                
+                // Verificar se email já existe
+                for (let [_, user] of users) {
+                    if (user.email === userData.email) {
+                        throw new Error('Este e-mail já está cadastrado');
+                    }
+                }
+                
+                // Criar novo usuário
+                const userId = StorageSystem.generateId();
+                const colors = ['#6366F1', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+                
+                const newUser = {
+                    id: userId,
+                    name: userData.name,
+                    email: userData.email,
+                    password: userData.password,
+                    interests: userData.interests,
+                    friendCode: StorageSystem.generateFriendCode(),
+                    avatarColor: colors[Math.floor(Math.random() * colors.length)],
+                    isOnline: true,
+                    createdAt: new Date().toISOString(),
+                    lastLogin: new Date().toISOString()
+                };
+                
+                // Salvar usuário
+                users.set(userId, newUser);
+                StorageSystem.saveUsers(users);
+                
+                // Inicializar lista de amigos
+                const friends = StorageSystem.getFriends();
+                friends.set(userId, new Set());
+                StorageSystem.saveFriends(friends);
+                
+                // Salvar sessão
+                StorageSystem.saveSession(newUser);
+                
+                return newUser;
+            }
+            
+            static logout() {
+                if (State.currentUser) {
+                    const users = StorageSystem.getUsers();
+                    const user = users.get(State.currentUser.id);
+                    if (user) {
+                        user.isOnline = false;
+                        user.lastSeen = new Date().toISOString();
+                        users.set(State.currentUser.id, user);
+                        StorageSystem.saveUsers(users);
+                    }
+                }
+                
+                StorageSystem.clearSession();
+                State.currentUser = null;
+                State.activeChat = null;
+            }
+        }
+        
+        // =============================================
+        // SISTEMA DE AMIGOS
+        // =============================================
+        
+        class FriendSystem {
+            static addFriend(userId, friendId) {
+                const friends = StorageSystem.getFriends();
+                
+                // Adicionar amigo para o usuário atual
+                if (!friends.has(userId)) {
+                    friends.set(userId, new Set());
+                }
+                friends.get(userId).add(friendId);
+                
+                // Adicionar usuário atual como amigo do outro
+                if (!friends.has(friendId)) {
+                    friends.set(friendId, new Set());
+                }
+                friends.get(friendId).add(userId);
+                
+                StorageSystem.saveFriends(friends);
+                return true;
+            }
+            
+            static removeFriend(userId, friendId) {
+                const friends = StorageSystem.getFriends();
+                
+                if (friends.has(userId)) {
+                    friends.get(userId).delete(friendId);
+                }
+                
+                if (friends.has(friendId)) {
+                    friends.get(friendId).delete(userId);
+                }
+                
+                StorageSystem.saveFriends(friends);
+                return true;
+            }
+            
+            static getFriends(userId) {
+                const friends = StorageSystem.getFriends();
+                return friends.get(userId) || new Set();
+            }
+            
+            static areFriends(userId1, userId2) {
+                const friends = this.getFriends(userId1);
+                return friends.has(userId2);
+            }
+            
+            static findUserByCode(code) {
+                const users = StorageSystem.getUsers();
+                for (let [id, user] of users) {
+                    if (user.friendCode === code) {
+                        return user;
+                    }
+                }
+                return null;
+            }
+            
+            static getFriendUsers(userId) {
+                const friendIds = this.getFriends(userId);
+                const users = StorageSystem.getUsers();
+                const friendUsers = [];
+                
+                for (let id of friendIds) {
+                    const user = users.get(id);
+                    if (user && user.id !== userId) {
+                        friendUsers.push(user);
+                    }
+                }
+                
+                return friendUsers;
+            }
+        }
+        
+        // =============================================
+        // SISTEMA DE MENSAGENS EM TEMPO REAL
+        // =============================================
+        
+        class ChatSystem {
+            static sendMessage(senderId, receiverId, text) {
+                if (!text.trim()) return null;
+                
+                const messageId = StorageSystem.generateId();
+                const message = {
+                    id: messageId,
+                    senderId: senderId,
+                    receiverId: receiverId,
+                    text: text.trim(),
+                    timestamp: new Date().toISOString(),
+                    read: false
+                };
+                
+                // Salvar mensagem
+                const messages = StorageSystem.getMessages();
+                const chatKey = this.getChatKey(senderId, receiverId);
+                
+                if (!messages.has(chatKey)) {
+                    messages.set(chatKey, []);
+                }
+                
+                messages.get(chatKey).push(message);
+                StorageSystem.saveMessages(messages);
+                
+                // Notificar em tempo real
+                this.notifyNewMessage(receiverId, senderId, text);
+                
+                return message;
+            }
+            
+            static getMessages(userId1, userId2) {
+                const messages = StorageSystem.getMessages();
+                const chatKey = this.getChatKey(userId1, userId2);
+                return messages.get(chatKey) || [];
+            }
+            
+            static getChatKey(userId1, userId2) {
+                return [userId1, userId2].sort().join('_');
+            }
+            
+            static markAsRead(userId1, userId2) {
+                const messages = StorageSystem.getMessages();
+                const chatKey = this.getChatKey(userId1, userId2);
+                
+                if (messages.has(chatKey)) {
+                    const chatMessages = messages.get(chatKey);
+                    chatMessages.forEach(msg => {
+                        if (msg.senderId === userId2 && !msg.read) {
+                            msg.read = true;
+                        }
+                    });
+                    StorageSystem.saveMessages(messages);
+                }
+            }
+            
+            static notifyNewMessage(receiverId, senderId, text) {
+                // Simular notificação em tempo real
+                if (State.currentUser && State.currentUser.id === receiverId) {
+                    const sender = StorageSystem.getUsers().get(senderId);
+                    if (sender) {
+                        // Atualizar lista de amigos se estiver na tela principal
+                        if (document.getElementById('mainScreen').classList.contains('active')) {
+                            renderFriendsList();
+                        }
+                        
+                        // Mostrar notificação se não estiver no chat com essa pessoa
+                        if (!State.activeChat || State.activeChat.id !== senderId) {
+                            NotificationSystem.show(
+                                sender.name,
+                                text.length > 30 ? text.substring(0, 30) + '...' : text,
+                                'info'
+                            );
+                        }
+                    }
+                }
+            }
+            
+            static startTyping(userId, friendId) {
+                // Simular que o usuário está digitando
+                State.typingUsers.set(friendId, userId);
+                
+                // Limpar timeout anterior
+                if (State.userTypingTimeout) {
+                    clearTimeout(State.userTypingTimeout);
+                }
+                
+                // Parar de digitar após 3 segundos
+                State.userTypingTimeout = setTimeout(() => {
+                    State.typingUsers.delete(friendId);
+                    if (State.activeChat && State.activeChat.id === friendId) {
+                        renderChatMessages();
+                    }
+                }, CONFIG.TYPING_TIMEOUT);
+                
+                // Atualizar interface se estiver no chat
+                if (State.activeChat && State.activeChat.id === friendId) {
+                    renderChatMessages();
+                }
+            }
+            
+            static stopTyping(userId, friendId) {
+                State.typingUsers.delete(friendId);
+                if (State.activeChat && State.activeChat.id === friendId) {
+                    renderChatMessages();
+                }
+            }
+        }
+        
+        // =============================================
+        // INTERFACE DO USUÁRIO
+        // =============================================
+        
+        // Navegação entre telas
+        function showScreen(screenId) {
+            // Esconder todas as telas
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+                screen.classList.add('hidden');
+            });
+            
+            // Mostrar tela desejada
+            const screen = document.getElementById(screenId);
+            if (screen) {
+                screen.classList.remove('hidden');
+                screen.classList.add('active');
+            }
+        }
+        
+        // Renderizar interesses
+        function renderInterests() {
+            const container = document.getElementById('interestsGrid');
+            container.innerHTML = '';
+            
+            CONFIG.INTERESTS.forEach(interest => {
+                const option = document.createElement('div');
+                option.className = 'interest-option';
+                option.innerHTML = `
+                    <i class="${interest.icon}"></i>
+                    <span>${interest.name}</span>
+                `;
+                
+                option.addEventListener('click', () => {
+                    const selected = container.querySelectorAll('.interest-option.selected');
+                    
+                    if (option.classList.contains('selected')) {
+                        option.classList.remove('selected');
+                    } else {
+                        if (selected.length >= CONFIG.MAX_INTERESTS) {
+                            NotificationSystem.show(
+                                'Limite atingido',
+                                `Selecione no máximo ${CONFIG.MAX_INTERESTS} interesses`,
+                                'error'
+                            );
+                            return;
+                        }
+                        option.classList.add('selected');
+                    }
+                });
+                
+                container.appendChild(option);
+            });
+        }
+        
+        // Renderizar lista de amigos
+        function renderFriendsList(filter = '') {
+            const container = document.getElementById('friendsList');
+            
+            if (!State.currentUser) {
+                container.innerHTML = '<div class="empty-state"><p>Faça login para ver amigos</p></div>';
+                return;
+            }
+            
+            const friends = FriendSystem.getFriendUsers(State.currentUser.id);
+            const users = StorageSystem.getUsers();
+            
+            // Filtrar amigos
+            let filteredFriends = friends;
+            if (filter) {
+                const filterLower = filter.toLowerCase();
+                filteredFriends = friends.filter(friend =>
+                    friend.name.toLowerCase().includes(filterLower) ||
+                    friend.interests.some(i => i.toLowerCase().includes(filterLower))
+                );
+            }
+            
+            if (filteredFriends.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-user-friends"></i>
+                        <p>${filter ? 'Nenhum amigo encontrado' : 'Nenhum amigo adicionado'}</p>
+                        <p>Use o botão + para adicionar amigos</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Ordenar: online primeiro, depois por nome
+            filteredFriends.sort((a, b) => {
+                if (a.isOnline !== b.isOnline) return b.isOnline ? -1 : 1;
+                return a.name.localeCompare(b.name);
+            });
+            
+            container.innerHTML = filteredFriends.map(friend => {
+                const lastMessages = ChatSystem.getMessages(State.currentUser.id, friend.id);
+                const lastMessage = lastMessages.length > 0 ? lastMessages[lastMessages.length - 1] : null;
+                const isTyping = State.typingUsers.has(friend.id);
+                
+                return `
+                    <div class="friend-card" data-user-id="${friend.id}">
+                        <div class="friend-avatar" style="background: ${friend.avatarColor}">
+                            ${friend.name.charAt(0)}
+                        </div>
+                        <div class="friend-info">
+                            <div class="friend-name">${friend.name}</div>
+                            <div class="friend-status">
+                                ${isTyping ? 
+                                    '<span class="typing-indicator">digitando...</span>' : 
+                                    (lastMessage ? 
+                                        (lastMessage.senderId === State.currentUser.id ? 'Você: ' : '') + 
+                                        (lastMessage.text.length > 25 ? lastMessage.text.substring(0, 25) + '...' : lastMessage.text) :
+                                        'Nenhuma mensagem ainda')
+                                }
+                            </div>
+                        </div>
+                        <div class="status-dot ${friend.isOnline ? '' : 'offline'}"></div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Adicionar event listeners
+            container.querySelectorAll('.friend-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const userId = card.dataset.userId;
+                    const user = filteredFriends.find(f => f.id === userId);
+                    if (user) {
+                        openChat(user);
+                    }
+                });
+            });
+        }
+        
+        // Abrir chat com amigo
+        function openChat(friend) {
+            State.activeChat = friend;
+            
+            // Atualizar header do chat
+            document.getElementById('chatUserName').textContent = friend.name;
+            document.getElementById('chatUserAvatar').textContent = friend.name.charAt(0);
+            document.getElementById('chatUserAvatar').style.background = friend.avatarColor;
+            document.getElementById('chatUserStatus').textContent = friend.isOnline ? 'Online' : 'Offline';
+            document.getElementById('chatUserStatus').style.color = friend.isOnline ? '#10B981' : '#6B7280';
+            
+            // Ativar campo de mensagem
+            document.getElementById('messageInput').disabled = false;
+            document.getElementById('sendMessageBtn').disabled = false;
+            
+            // Carregar mensagens
+            renderChatMessages();
+            
+            // Marcar mensagens como lidas
+            if (State.currentUser) {
+                ChatSystem.markAsRead(State.currentUser.id, friend.id);
+            }
+            
+            // Mostrar tela do chat
+            showScreen('chatRoomScreen');
+        }
+        
+        // Renderizar mensagens do chat
+        function renderChatMessages() {
+            const container = document.getElementById('chatMessages');
+            
+            if (!State.currentUser || !State.activeChat) {
+                container.innerHTML = '<div class="empty-state"><p>Selecione um chat</p></div>';
+                return;
+            }
+            
+            const messages = ChatSystem.getMessages(State.currentUser.id, State.activeChat.id);
+            const isTyping = State.typingUsers.has(State.activeChat.id);
+            
+            if (messages.length === 0 && !isTyping) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-comment"></i>
+                        <p>Nenhuma mensagem ainda</p>
+                        <p>Envie a primeira mensagem!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            
+            // Adicionar mensagens
+            messages.forEach(msg => {
+                const isSent = msg.senderId === State.currentUser.id;
+                const time = new Date(msg.timestamp).toLocaleTimeString([], { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                
+                html += `
+                    <div class="message ${isSent ? 'sent' : 'received'}">
+                        <div class="message-content">${msg.text}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            });
+            
+            // Adicionar indicador de digitação
+            if (isTyping) {
+                html += `
+                    <div class="typing-bubble">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+            
+            // Scroll para baixo
+            setTimeout(() => {
+                container.scrollTop = container.scrollHeight;
+            }, 100);
+        }
+        
+        // Renderizar perfil
+        function renderProfile() {
+            if (!State.currentUser) return;
+            
+            document.getElementById('profileName').textContent = State.currentUser.name;
+            document.getElementById('profileEmail').textContent = State.currentUser.email;
+            document.getElementById('profileAvatarLarge').textContent = State.currentUser.name.charAt(0);
+            document.getElementById('profileAvatarLarge').style.background = State.currentUser.avatarColor;
+            
+            // Interesses
+            const interestsContainer = document.getElementById('profileInterests');
+            interestsContainer.innerHTML = State.currentUser.interests.map(interest => 
+                `<div class="interest-badge">${interest}</div>`
+            ).join('');
+            
+            // Bio
+            const bio = State.currentUser.bio || `Membro desde ${new Date(State.currentUser.createdAt).toLocaleDateString('pt-BR')}`;
+            document.getElementById('profileBio').textContent = bio;
+        }
+        
+        // Atualizar perfil no header principal
+        function updateMainProfile() {
+            if (!State.currentUser) return;
+            
+            document.getElementById('mainUserName').textContent = State.currentUser.name;
+            document.getElementById('mainUserAvatar').textContent = State.currentUser.name.charAt(0);
+            document.getElementById('mainUserAvatar').style.background = State.currentUser.avatarColor;
+            document.getElementById('mainUserStatus').textContent = 'Online';
+        }
+        
+        // Atualizar código de amigo
+        function updateFriendCode() {
+            if (!State.currentUser) return;
+            
+            document.getElementById('myFriendCode').textContent = State.currentUser.friendCode;
+        }
+        
+        // =============================================
+        // EVENT LISTENERS
+        // =============================================
+        
+        // Navegação
+        document.getElementById('loginBtn').addEventListener('click', () => showScreen('loginScreen'));
+        document.getElementById('registerBtn').addEventListener('click', () => {
+            showScreen('registerScreen');
+            renderInterests();
+        });
+        
+        document.getElementById('backFromLogin').addEventListener('click', () => showScreen('welcomeScreen'));
+        document.getElementById('backFromRegister').addEventListener('click', () => showScreen('welcomeScreen'));
+        document.getElementById('backFromChat').addEventListener('click', () => showScreen('mainScreen'));
+        document.getElementById('backFromProfile').addEventListener('click', () => showScreen('mainScreen'));
+        document.getElementById('backFromAddFriend').addEventListener('click', () => showScreen('mainScreen'));
+        
+        // Alternar entre login e registro
+        document.getElementById('switchToRegister').addEventListener('click', (e) => {
+            e.preventDefault();
+            showScreen('registerScreen');
+            renderInterests();
+        });
+        
+        document.getElementById('switchToLogin').addEventListener('click', (e) => {
+            e.preventDefault();
+            showScreen('loginScreen');
+        });
+        
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('submitLogin');
+            const btnText = document.getElementById('loginBtnText');
+            const loading = document.getElementById('loginLoading');
+            
+            if (!email || !password) {
+                NotificationSystem.show('Erro', 'Preencha todos os campos', 'error');
+                return;
+            }
+            
+            try {
+                btn.disabled = true;
+                btnText.style.display = 'none';
+                loading.style.display = 'inline-block';
+                
+                const user = await AuthSystem.login(email, password);
+                State.currentUser = user;
+                
+                // Carregar dados
+                State.friends = StorageSystem.getFriends();
+                State.messages = StorageSystem.getMessages();
+                
+                // Atualizar interface
+                updateMainProfile();
+                updateFriendCode();
+                renderFriendsList();
+                
+                // Mostrar tela principal
+                showScreen('mainScreen');
+                
+                NotificationSystem.show('Sucesso', `Bem-vindo, ${user.name}!`, 'success');
+                
+            } catch (error) {
+                NotificationSystem.show('Erro', error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btnText.style.display = 'inline';
+                loading.style.display = 'none';
+            }
+        });
+        
+        // Registro
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const btn = document.getElementById('submitRegister');
+            const btnText = document.getElementById('registerBtnText');
+            const loading = document.getElementById('registerLoading');
+            
+            // Validar
+            if (!name || !email || !password) {
+                NotificationSystem.show('Erro', 'Preencha todos os campos', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                NotificationSystem.show('Erro', 'A senha deve ter pelo menos 6 caracteres', 'error');
+                return;
+            }
+            
+            // Coletar interesses selecionados
+            const selectedInterests = [];
+            document.querySelectorAll('.interest-option.selected').forEach(option => {
+                const text = option.querySelector('span').textContent;
+                selectedInterests.push(text);
+            });
+            
+            if (selectedInterests.length < CONFIG.MIN_INTERESTS) {
+                NotificationSystem.show(
+                    'Erro',
+                    `Selecione pelo menos ${CONFIG.MIN_INTERESTS} interesses`,
+                    'error'
+                );
+                return;
+            }
+            
+            try {
+                btn.disabled = true;
+                btnText.style.display = 'none';
+                loading.style.display = 'inline-block';
+                
+                const user = await AuthSystem.register({
+                    name,
+                    email,
+                    password,
+                    interests: selectedInterests
+                });
+                
+                State.currentUser = user;
+                State.friends = StorageSystem.getFriends();
+                State.messages = StorageSystem.getMessages();
+                
+                // Atualizar interface
+                updateMainProfile();
+                updateFriendCode();
+                renderFriendsList();
+                renderProfile();
+                
+                // Mostrar tela principal
+                showScreen('mainScreen');
+                
+                NotificationSystem.show('Sucesso', `Conta criada, ${user.name}!`, 'success');
+                
+            } catch (error) {
+                NotificationSystem.show('Erro', error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btnText.style.display = 'inline';
+                loading.style.display = 'none';
+            }
+        });
+        
+        // Busca de amigos
+        document.getElementById('searchFriends').addEventListener('input', (e) => {
+            renderFriendsList(e.target.value);
+        });
+        
+        // Envio de mensagem
+        document.getElementById('sendMessageBtn').addEventListener('click', sendMessage);
+        
+        document.getElementById('messageInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        
+        // Digitação em tempo real
+        let typingTimeout;
+        document.getElementById('messageInput').addEventListener('input', () => {
+            if (!State.currentUser || !State.activeChat) return;
+            
+            // Notificar que está digitando
+            ChatSystem.startTyping(State.currentUser.id, State.activeChat.id);
+            
+            // Limpar timeout anterior
+            if (typingTimeout) {
+                clearTimeout(typingTimeout);
+            }
+            
+            // Parar de digitar após 1 segundo sem input
+            typingTimeout = setTimeout(() => {
+                ChatSystem.stopTyping(State.currentUser.id, State.activeChat.id);
+            }, 1000);
+        });
+        
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (!text || !State.currentUser || !State.activeChat) return;
+            
+            // Enviar mensagem (com delay simulado)
+            input.disabled = true;
+            document.getElementById('sendMessageBtn').disabled = true;
+            
+            setTimeout(() => {
+                const message = ChatSystem.sendMessage(
+                    State.currentUser.id,
+                    State.activeChat.id,
+                    text
+                );
+                
+                if (message) {
+                    input.value = '';
+                    renderChatMessages();
+                    
+                    // Parar indicador de digitação
+                    ChatSystem.stopTyping(State.currentUser.id, State.activeChat.id);
+                }
+                
+                input.disabled = false;
+                document.getElementById('sendMessageBtn').disabled = false;
+                input.focus();
+                
+            }, CONFIG.MESSAGE_DELAY);
+        }
+        
+        // Perfil
+        document.getElementById('profileBtn').addEventListener('click', () => {
+            renderProfile();
+            showScreen('profileScreen');
+        });
+        
+        // Adicionar amigo
+        document.getElementById('addFriendBtn').addEventListener('click', () => {
+            updateFriendCode();
+            showScreen('addFriendScreen');
+        });
+        
+        // Copiar código
+        document.getElementById('copyCodeBtn').addEventListener('click', () => {
+            const code = document.getElementById('myFriendCode').textContent;
+            navigator.clipboard.writeText(code)
+                .then(() => {
+                    NotificationSystem.show('Sucesso', 'Código copiado!', 'success');
+                })
+                .catch(() => {
+                    // Fallback
+                    const textArea = document.createElement('textarea');
+                    textArea.value = code;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    NotificationSystem.show('Sucesso', 'Código copiado!', 'success');
+                });
+        });
+        
+        // Adicionar amigo por código
+        document.getElementById('addFriendByCodeBtn').addEventListener('click', () => {
+            const codeInput = document.getElementById('friendCodeInput');
+            const code = codeInput.value.trim().toUpperCase();
+            
+            if (!code) {
+                NotificationSystem.show('Erro', 'Digite um código válido', 'error');
+                return;
+            }
+            
+            if (!State.currentUser) {
+                NotificationSystem.show('Erro', 'Faça login primeiro', 'error');
+                return;
+            }
+            
+            // Encontrar usuário pelo código
+            const friend = FriendSystem.findUserByCode(code);
+            
+            if (!friend) {
+                NotificationSystem.show('Erro', 'Código inválido ou usuário não encontrado', 'error');
+                return;
+            }
+            
+            if (friend.id === State.currentUser.id) {
+                NotificationSystem.show('Erro', 'Você não pode adicionar você mesmo', 'error');
+                return;
+            }
+            
+            // Verificar se já são amigos
+            if (FriendSystem.areFriends(State.currentUser.id, friend.id)) {
+                NotificationSystem.show('Aviso', 'Vocês já são amigos', 'info');
+                return;
+            }
+            
+            // Adicionar amigo
+            FriendSystem.addFriend(State.currentUser.id, friend.id);
+            
+            // Atualizar lista
+            renderFriendsList();
+            
+            // Limpar input e voltar
+            codeInput.value = '';
+            showScreen('mainScreen');
+            
+            NotificationSystem.show('Sucesso', `${friend.name} adicionado como amigo!`, 'success');
+        });
+        
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (confirm('Tem certeza que deseja sair?')) {
+                AuthSystem.logout();
+                showScreen('welcomeScreen');
+                NotificationSystem.show('Logout', 'Você saiu da sua conta', 'info');
+            }
+        });
+        
+        // Auto-expandir textarea
+        document.getElementById('messageInput').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+        
+        // =============================================
+        // INICIALIZAÇÃO
+        // =============================================
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // Verificar sessão ativa
+            const savedUser = StorageSystem.getSession();
+            if (savedUser) {
+                State.currentUser = savedUser;
+                State.friends = StorageSystem.getFriends();
+                State.messages = StorageSystem.getMessages();
+                
+                updateMainProfile();
+                updateFriendCode();
+                renderFriendsList();
+                showScreen('mainScreen');
+            }
+            
+            // Ajustar altura para mobile
+            function setVH() {
+                let vh = window.innerHeight * 0.01;
+                document.documentElement.style.setProperty('--vh', `${vh}px`);
+            }
+            
+            setVH();
+            window.addEventListener('resize', setVH);
+            window.addEventListener('orientationchange', setVH);
+            
+            // Simular atividade de outros usuários (só para demonstração)
+            setInterval(() => {
+                if (State.currentUser && State.activeChat) {
+                    // Atualizar status online dos amigos
+                    renderFriendsList(document.getElementById('searchFriends').value);
+                    
+                    // Atualizar status no chat ativo
+                    if (State.activeChat) {
+                        const users = StorageSystem.getUsers();
+                        const friend = users.get(State.activeChat.id);
+                        if (friend) {
+                            document.getElementById('chatUserStatus').textContent = 
+                                friend.isOnline ? 'Online' : 'Offline';
+                            document.getElementById('chatUserStatus').style.color = 
+                                friend.isOnline ? '#10B981' : '#6B7280';
+                        }
+                    }
+                }
+            }, 30000); // A cada 30 segundos
+        });
+    </script>
+</body>
+</html>
